@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Lost Adventure | BIBIN</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101827;color:#fff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;display:flex;
+ justify-content:center;align-items:center;
+ padding:15px
+}
+.game{
+ width:100%;max-width:480px;
+ background:#1d2b40;border-radius:22px;
+ padding:22px;box-shadow:0 15px 45px #0008
+}
+h1{text-align:center;color:#f6c85f}
+.subtitle{text-align:center;color:#aabbd0}
+.developer{text-align:center;color:#8ca5c4;font-size:12px}
+.scene{
+ background:linear-gradient(145deg,#263c56,#142235);
+ border-radius:16px;padding:20px;
+ min-height:180px;margin:20px 0;
+ border:1px solid #405675
+}
+.emoji{text-align:center;font-size:55px}
+h2{color:#f6c85f}
+button{
+ width:100%;padding:14px;margin:7px 0;
+ border:0;border-radius:12px;
+ background:#e9ad42;color:#172235;
+ font-size:15px;font-weight:bold;
+ cursor:pointer
+}
+button:hover{filter:brightness(1.12)}
+.secondary{background:#405675;color:white}
+.stats{
+ display:flex;justify-content:space-between;
+ background:#142235;padding:12px;
+ border-radius:12px;font-size:13px
+}
+.hidden{display:none}
+.footer{text-align:center;color:#8497ad;font-size:11px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="game">
+
+<div id="home">
+<h1>⚔️ THE LOST ADVENTURE</h1>
+<p class="subtitle">Sebuah perjalanan menuju dunia yang hilang</p>
+<div class="scene">
+<div class="emoji">🏔️</div>
+<h2 style="text-align:center">Petualangan Dimulai</h2>
+<p style="text-align:center">
+Jelajahi dunia misterius, temukan rahasia,
+dan tentukan nasib perjalananmu sendiri.
+</p>
+</div>
+<button onclick="startGame()">MULAI PETUALANGAN</button>
+<p class="developer">Developed by BIBIN</p>
+</div>
+
+<div id="gameplay" class="hidden">
+<h1>THE LOST ADVENTURE</h1>
+<div class="stats">
+<span>❤️ HP: <b id="hp">100</b></span>
+<span>💰 Koin: <b id="coin">0</b></span>
+<span>⭐ Level: <b id="level">1</b></span>
+</div>
+
+<div class="scene">
+<div class="emoji" id="emoji">🌲</div>
+<h2 id="title">Hutan Misterius</h2>
+<p id="story"></p>
+</div>
+
+<div id="choices"></div>
+<button class="secondary" onclick="restartGame()">↻ Mulai Ulang</button>
+<div class="footer">THE LOST ADVENTURE • BIBIN</div>
+</div>
+
+</div>
+
+<script>
+let hp=100,coin=0,level=1;
+let current="start";
+
+const scenes={
+start:{
+emoji:"🌲",
+title:"Hutan Misterius",
+story:"Kamu terbangun di tengah hutan yang asing. Kabut tebal menutupi jalan. Di depanmu terdapat dua jalur.",
+choices:[
+["🚶 Jalan ke arah utara","north"],
+["🌉 Melewati jembatan tua","bridge"]
+]},
+north:{
+emoji:"🐺",
+title:"Hutan Utara",
+story:"Kamu mendengar suara dari balik pepohonan. Seekor serigala muncul, tetapi tampaknya ia menjaga sesuatu.",
+choices:[
+["🪙 Ambil benda bercahaya","treasure"],
+["🏃 Kembali ke persimpangan","start"]
+]},
+bridge:{
+emoji:"🌉",
+title:"Jembatan Tua",
+story:"Jembatan bergoyang tertiup angin. Di seberang terlihat sebuah desa kecil.",
+choices:[
+["🚶 Menyeberang dengan hati-hati","village"],
+["🔙 Kembali ke hutan","start"]
+]},
+treasure:{
+emoji:"💎",
+title:"Harta Tersembunyi",
+story:"Kamu menemukan peti berisi koin emas! Sebuah penemuan yang sangat berharga.",
+reward:30,
+choices:[
+["➡️ Lanjutkan perjalanan","cave"]
+]},
+village:{
+emoji:"🏘️",
+title:"Desa Terlupakan",
+story:"Seorang penduduk desa menyambutmu dan memberikan hadiah atas keberanianmu.",
+reward:20,
+choices:[
+["🏰 Pergi menuju kastil","castle"],
+["🌲 Kembali ke hutan","start"]
+]},
+cave:{
+emoji:"🕳️",
+title:"Gua Rahasia",
+story:"Kamu menemukan gua misterius. Sebuah cahaya terlihat jauh di dalamnya.",
+choices:[
+["🔦 Masuk ke dalam gua","dragon"],
+["🚶 Keluar dari gua","village"]
+]},
+castle:{
+emoji:"🏰",
+title:"Kastil Kuno",
+story:"Kamu tiba di kastil kuno. Pintu besarnya terbuka dan sebuah ruangan penuh harta terlihat di dalam.",
+reward:50,
+choices:[
+["👑 Masuk ke ruang kerajaan","ending"],
+["🌲 Kembali ke desa","village"]
+]},
+dragon:{
+emoji:"🐉",
+title:"Penjaga Gua",
+story:"Seekor naga penjaga muncul. Ia tidak menyerang, tetapi menguji keberanianmu dengan sebuah teka-teki.",
+choices:[
+["🧠 Hadapi tantangannya","riddle"],
+["🏃 Mundur dengan aman","village"]
+]},
+riddle:{
+emoji:"🧩",
+title:"Teka-teki Naga",
+story:"Aku punya kota tetapi tak punya rumah. Aku punya gunung tetapi tak punya pohon. Apakah aku?",
+choices:[
+["🗺️ Peta","win"],
+["📚 Buku","wrong"],
+["🪞 Cermin","wrong"]
+]},
+wrong:{
+emoji:"❌",
+title:"Jawaban Salah",
+story:"Naga mengatakan jawabanmu belum tepat. Kamu kehilangan sedikit energi.",
+damage:15,
+choices:[
+["🔄 Coba lagi","riddle"],
+["🚶 Pergi ke desa","village"]
+]},
+win:{
+emoji:"🏆",
+title:"Kemenangan!",
+story:"Naga mengakui kecerdasanmu dan memberikan hadiah besar. Kamu berhasil menyelesaikan tantangan!",
+reward:100,
+choices:[
+["👑 Menuju ending","ending"]
+]},
+ending:{
+emoji:"🌅",
+title:"Legenda Baru",
+story:"Perjalanan panjangmu akhirnya berakhir. Kamu berhasil menemukan rahasia dunia yang hilang dan menjadi legenda baru!",
+final:true,
+choices:[
+["🔄 Main Lagi","restart"]
+]}
+};
+
+function startGame(){
+hp=100;coin=0;level=1;
+current="start";
+document.getElementById("home").classList.add("hidden");
+document.getElementById("gameplay").classList.remove("hidden");
+showScene();
+}
+
+function showScene(){
+let s=scenes[current];
+if(s.reward){coin+=s.reward;s.reward=0;}
+if(s.damage){hp-=s.damage;s.damage=0;}
+
+document.getElementById("emoji").textContent=s.emoji;
+document.getElementById("title").textContent=s.title;
+document.getElementById("story").textContent=s.story;
+document.getElementById("hp").textContent=hp;
+document.getElementById("coin").textContent=coin;
+document.getElementById("level").textContent=level;
+
+let area=document.getElementById("choices");
+area.innerHTML="";
+
+if(hp<=0){
+document.getElementById("title").textContent="Petualangan Berakhir";
+document.getElementById("story").textContent="Energi kamu habis. Jangan menyerah, coba lagi!";
+document.getElementById("emoji").textContent="💔";
+area.innerHTML='<button onclick="restartGame()">Main Lagi</button>';
+return;
+}
+
+if(s.final){
+level++;
+}
+
+s.choices.forEach(choice=>{
+let b=document.createElement("button");
+b.textContent=choice[0];
+b.onclick=()=>{
+if(choice[1]==="restart"){
+restartGame();
+return;
+}
+current=choice[1];
+showScene();
+};
+area.appendChild(b);
+});
+}
+
+function restartGame(){
+hp=100;coin=0;level=1;
+current="start";
+showScene();
+}
+
+</script>
+</body>
+</html>
